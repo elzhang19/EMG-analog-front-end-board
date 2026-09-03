@@ -107,6 +107,13 @@ I decided to use a +-9V dual power supply made up of two 9V batteries. Using bat
 I assembled and tested the board in two main stages. I first soldered on the pin headers, instrumentation amplifier and its surrounding circuitry (e.g. decoupling capacitors, RC filters, gain resistor). This allowed me to ensure they were properly soldered on and functioning to save potential debugging headaches later.
 
 I checked that pin 5 on the instrumentation amplifier was properly tied to ground, and indeed, the multimeter between pin 5 and GND read 0.135 ohms. I then tied pins 2 and 3 (representing the positive and negative EMG electrodes) using copper tape and checked that the output voltage on pin 6 was zero when power was supplied. This is essentially the real-life/hardware equivalent of the common mode rejection ratio sweep in simulation.
+<img width="4080" height="3060" alt="IMG_20260830_164313963_HDR" src="https://github.com/user-attachments/assets/484ffbf9-717b-4059-9f9f-f0dc6384315f" />
+<img width="4080" height="3060" alt="IMG_20260830_164320394_HDR" src="https://github.com/user-attachments/assets/a63d5944-338a-488c-9b18-9c01635b428c" />
+
+We have a negligible signal output given common mode input!
+
+This is the final assembled board:
+<img width="3060" height="4080" alt="IMG_20260831_224104453_HDR" src="https://github.com/user-attachments/assets/608a5b6b-c502-4129-b674-5e61fe0c5bb4" />
 
 ## Test
 Two electrodes will be placed over bicep close to each other. A third electrode will be placed on the bony part of the same arm's elbow, which will be connected to ground. If there is lots of 60Hz, I will rearrange wires from the electrodes to bunch them close together. I will connected the oscilloscope output pin to the oscilloscope, then flex my bicep. I will observe the output on oscilloscope, set the horizontal scale to 500ms/division, and put the scope on roll mode.
