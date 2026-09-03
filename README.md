@@ -25,15 +25,15 @@ To determine the resistance values above, I did the following math:
 <img width="1087" height="722" alt="image" src="https://github.com/user-attachments/assets/6e62b9e1-ae9a-4108-b197-d8fa805eae77" />
 <img width="822" height="210" alt="image" src="https://github.com/user-attachments/assets/d3506d46-a7a3-4567-a3db-01a1c43d3a65" />
 
-I want to manipulate the voltage of the signal within a 0.2-2.4V range, which has amplitude of 1.1V. So for a 400mV signal, want a 2.5x gain. 
-(1 + RA/RB)/2 = 2.5 => 1 + RA/RB = 5 => RA/RB = 4
-=> standard resistor values RA = 10k Ohms, RB = 2.49K Ohm
+I want to manipulate the voltage of the signal within a 0.2-2.4V range, which has amplitude of 1.1V. So for a 400mV signal, we want a 2.5x gain.  
+(1 + RA/RB)/2 = 2.5 => 1 + RA/RB = 5 => RA/RB = 4  
+=> standard resistor values RA = 10k Ohms, RB = 2.49K Ohm  
 Check: RA/RB = 10/2.49 = 4.0161 => (1+4.0161/1)/2 = 2.5081
 
-Based on simulation results, I want the offset to be 1.3V. I will obtain this voltage by applying a voltage divider network powered by the 3.3V power supplied by an ESP32.
-1.3 = 2.5*V2; apply gain from the previous step
-V2 = 0.52V
-3.3/0.52 = 6.3462
+Based on simulation results, I want the offset to be 1.3V. I will obtain this voltage by applying a voltage divider network powered by the 3.3V power supplied by an ESP32.  
+1.3 = 2.5*V2; apply gain from the previous step  
+V2 = 0.52V  
+3.3/0.52 = 6.3462  
 Get voltage divider 82.5k ohms / 13k ohms from ESP32 3.3V source.
 
 Check:
@@ -57,3 +57,64 @@ Bode plots of the output of the non-inverting summing amplifier largely resemble
 
 ### Transient analysis
 Output of instrumentation amplifier, given 500uV electrode sources:
+<img width="2239" height="1337" alt="image" src="https://github.com/user-attachments/assets/7ba889b1-1eb3-40ee-9098-608c553109ed" />
+<img width="2242" height="1332" alt="image" src="https://github.com/user-attachments/assets/8c324baf-0c6b-4b26-8a78-2c3cb824e6e2" />
+
+Peak-to-peak voltage: 100.8mV - (-101.4mV) = 202.2mV
+Amplitude: 202.2mV / 2 = 101.1mV
+DC offset: (100.8mV - 101.4mV) / 2 = -0.3mV (quite minimal)
+Current output oscillates between 2uA and -2uA (global minimum is ~-2.5uA).
+
+Output of notch filter:
+<img width="2240" height="1345" alt="image" src="https://github.com/user-attachments/assets/15514414-2704-4c95-afec-5712ea1814ae" />
+<img width="2242" height="1340" alt="image" src="https://github.com/user-attachments/assets/27c3dced-dc55-4b73-bb0f-d564d31c1987" />
+
+Peak-to-peak voltage: 99.0 - (-99.8mV) = 198.8mV
+Amplitude = 198.8mV / 2 = 99.4mV
+DC offset: (99.0mV - 99.8mV) / 2 = -0.4mV (quite minimal)
+This shows that the signal barely attenuates as it passes through the notch filter.
+
+To stress test Schottky diode clamping circuit, I increased the electrode sources to 5mV, which is the maximum expected raw sEMG voltage:
+<img width="1438" height="1330" alt="image" src="https://github.com/user-attachments/assets/22479c30-0337-4d8e-9cb1-a2eb019c4541" />
+This will be safe for an ESP32!
+
+### Common mode rejection ratio sweep
+If the two electrodes are fed the same signal, the resulting voltage amplitude is negligible.
+<img width="1441" height="1342" alt="image" src="https://github.com/user-attachments/assets/711ef248-e345-4767-ba86-f91cc69e8fee" />
+
+### Power supply rejection ratio (PSRR) sweep
+When I add an AC ripple of magnitude 1V to the positive supply rail, +VS, the attenuation is at its minimum at -104dB. I observe the same result when adding AC ripple of magnitude 1V to the negative supply rail, -VS.
+
+Therefore, for EMG signals which live in the 0-500Hz range (dominant between 5-15Hz), the circuit effectively attenuates power supply ripple and regulator noise!
+<img width="1435" height="1335" alt="image" src="https://github.com/user-attachments/assets/aa72e776-0a7d-46d8-9817-8993143aabdb" />
+
+### Monte Carlo analysis
+This test randomly varies every resistor and capacitor value within their manufacturing tolerances over 30 simulated circuit builds to see if notch filter breaks. From the plot, the circuit behaves as expected in all cases.
+<img width="1439" height="1337" alt="image" src="https://github.com/user-attachments/assets/fcf86cbd-42e0-4a99-9256-cb8cd2b7dbbf" />
+
+## PCB layout
+I created the schematic and layout of the PCB in Altium Designer. I decided to make a 4-layer PCB, mainly because I wanted at least one ground plane and was having difficulties routing all the traces on one single layer without crossing them. I designed this stackup with signal planes on the top and bottom layers, plus two internal ground planes tied together with stitching vias distributed evenly throughout the board.
+
+2D view:
+<img width="1827" height="655" alt="image" src="https://github.com/user-attachments/assets/16143bf8-a18d-4d2f-85bd-fe9a5d4ac7ad" />
+
+3D view:
+<img width="1920" height="660" alt="image" src="https://github.com/user-attachments/assets/fdbaff4e-66b9-494d-a3fb-2b5c58cc592e" />
+
+## Board assembly
+I decided to use a +-9V dual power supply made up of two 9V batteries. Using batteries instead of wall power supplies is required when a circuit is connected to the human body. [] However, battery wires can easily act as antennas for ambient room noise, so some 60Hz mains noise can still be picked up by the circuit, justifying the notch filter.
+
+I assembled and tested the board in two main stages. I first soldered on the pin headers, instrumentation amplifier and its surrounding circuitry (e.g. decoupling capacitors, RC filters, gain resistor). This allowed me to ensure they were properly soldered on and functioning to save potential debugging headaches later.
+
+I checked that pin 5 on the instrumentation amplifier was properly tied to ground, and indeed, the multimeter between pin 5 and GND read 0.135 ohms. I then tied pins 2 and 3 (representing the positive and negative EMG electrodes) using copper tape and checked that the output voltage on pin 6 was zero when power was supplied. This is essentially the real-life/hardware equivalent of the common mode rejection ratio sweep in simulation.
+
+## Test
+Two electrodes will be placed over bicep close to each other. A third electrode will be placed on the bony part of the same arm's elbow, which will be connected to ground. If there is lots of 60Hz, I will rearrange wires from the electrodes to bunch them close together. I will connected the oscilloscope output pin to the oscilloscope, then flex my bicep. I will observe the output on oscilloscope, set the horizontal scale to 500ms/division, and put the scope on roll mode.
+
+I am planning to use the pyvisa library to automate data extraction from an oscilloscope, which allows data to be analyzed in Python.
+
+## Digital signal processing
+As mentioned, the small MATLAB script implements rectification, normalization, and envelope on the digital signal as read from an oscilloscope or microcontroller. I chose not to implement these filters in the hardware/analog domain to reduce costs and provide more flexibility in presentation of the data which is non-essential. On the other hand, the 60Hz mains interference is a constant frequency that requires filtering out, which was why I implemented a filter in the hardware domain.
+
+## Potential future developments
+A more advanced version of this board would incorporate a microcontroller or ADC chip that digitizes the output signal so it can be passed to any analog or digital GPIO pin on a microcontroller. This board could also send signals directly to a computer over USB without a microcontroller. Another potential development would be to incorporate a chip to enable wireless BLE communication, further reducing the amount of intermediary hardware between the board and a computer.
