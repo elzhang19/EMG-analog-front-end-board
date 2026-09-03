@@ -113,7 +113,7 @@ I checked that pin 5 on the instrumentation amplifier was properly tied to groun
 We have a negligible signal output given common mode input!
 
 This is the final assembled board:
-<img width="3060" height="4080" alt="IMG_20260831_224104453_HDR" src="https://github.com/user-attachments/assets/608a5b6b-c502-4129-b674-5e61fe0c5bb4" />
+<img width="4080" height="3060" alt="IMG_20260831_224104453_HDR" src="https://github.com/user-attachments/assets/0213cf8b-ed7f-4ae1-99aa-1d0a7b034b3a" />
 
 ## Test
 Two electrodes will be placed over bicep close to each other. A third electrode will be placed on the bony part of the same arm's elbow, which will be connected to ground. If there is lots of 60Hz, I will rearrange wires from the electrodes to bunch them close together. I will connected the oscilloscope output pin to the oscilloscope, then flex my bicep. I will observe the output on oscilloscope, set the horizontal scale to 500ms/division, and put the scope on roll mode.
