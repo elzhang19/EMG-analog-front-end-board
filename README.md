@@ -116,9 +116,11 @@ This is the final assembled board:
 <img width="4080" height="3060" alt="IMG_20260831_224104453_HDR" src="https://github.com/user-attachments/assets/0213cf8b-ed7f-4ae1-99aa-1d0a7b034b3a" />
 
 ## Test
-Two electrodes will be placed over bicep close to each other. A third electrode will be placed on the bony part of the same arm's elbow, which will be connected to ground. If there is lots of 60Hz, I will rearrange wires from the electrodes to bunch them close together. I will connected the oscilloscope output pin to the oscilloscope, then flex my bicep. I will observe the output on oscilloscope, set the horizontal scale to 500ms/division, and put the scope on roll mode.
+To set up the EMG measurement, I placed two electrodes (red, blue) ~1-2cm apart on my bicep. I placed the third electrode (black) on the same arm's elbow (specifically, the bony part). I probed the PCB's oscilloscope output pin, put the scope on roll mode, then observed the display.
 
-I am planning to use the pyvisa library to automate data extraction from an oscilloscope, which allows data to be analyzed in Python.
+Initially, the amplitude of the signal was not changing as I flexed my bicep. I then realized the high pass filter going into the instrumentation amplifier had a high pass frequency of 0.1Hz instead of 10Hz, which likely caused motion artifacts (which are generally 0.5-5Hz) to go through. I desoldered the 1uF capacitors and replaced them with 4.6nF capacitors on both the EMG_P and EMG_N lines. This would lead to a cutoff frequency of ~22.6Hz, which eliminates the common frequency range of motion artifacts and preserves most of the EMG signal, which lies in the range of 20-500Hz. This fixed the issue - at rest, the amplitude of the signal hovers around 27mV when my arm is at rest, then spikes up to ~200mV when I flex my bicep.
+
+I will generate bode plots as per simulation section: output of the instrumentation amplifier, output of notch filter, common mode rejection ratio sweep, and power supply rejection ratio sweep.
 
 ## Digital signal processing
 As mentioned, the small MATLAB script implements rectification, normalization, and envelope on the digital signal as read from an oscilloscope or microcontroller. I chose not to implement these filters in the hardware/analog domain to reduce costs and provide more flexibility in presentation of the data which is non-essential. On the other hand, the 60Hz mains interference is a constant frequency that requires filtering out, which was why I implemented a filter in the hardware domain.
